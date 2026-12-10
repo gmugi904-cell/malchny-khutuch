@@ -50,7 +50,9 @@ export const state = {
   pendingShare: "",
   placeQuery: "",
   placeResults: [],
-  placeSearching: false
+  placeSearching: false,
+  placeAimag: "",
+  placeSoum: ""
 };
 
 function cleanRows(rows, fallback) {

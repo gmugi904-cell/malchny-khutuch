@@ -1,3 +1,4 @@
+import bags from "../../content/bags.json" with { type: "json" };
 import soums from "../../content/soums.json" with { type: "json" };
 /**
  * Place search for Mongolia. Two free sources are asked together:
@@ -125,6 +126,15 @@ export function searchLocal(query) {
       else if (k.includes(q)) score = Math.max(score, 2);
     }
     if (score >= 0) hits.push({ name, aimag, lat, lon, rank: score, source: "local" });
+  }
+  for (const [name, soum, aimag, lat, lon] of bags) {
+    const k = foldName(name);
+    const bare = foldName(name.replace(/\s*баг$/i, ""));
+    let score = -1;
+    if (k === q || bare === q) score = 0;
+    else if (k.startsWith(q) || bare.startsWith(q)) score = 1;
+    else if (k.includes(q)) score = 2;
+    if (score >= 0) hits.push({ name, soum, aimag, lat, lon, rank: score + 0.5, source: "local-bag" });
   }
   hits.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, "mn"));
   return hits;

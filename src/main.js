@@ -19,6 +19,12 @@ window.addEventListener("hashchange", () => {
   state.flashSticky = false;
   state.confirmClear = false;
   state.confirmDelete = null;
+  if (location.hash.startsWith("#/place")) {
+    state.placeAimag = "";
+    state.placeSoum = "";
+    state.placeQuery = "";
+    state.placeResults = [];
+  }
   refreshAccess();
   render();
 });

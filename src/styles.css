@@ -576,3 +576,10 @@ html { scroll-padding-bottom: 24px; }
 .wind-alert { font-size: 1rem; white-space: normal; padding: 6px 10px; }
 .wind-alert span { overflow: visible; }
 .wind-alert .ico { display: none; }
+
+.crumb { display: flex; align-items: center; gap: 8px; font-size: 1.2rem; font-weight: 800; margin: 4px 0 0; }
+.crumb-back { width: 52px; height: 52px; border: 2px solid #1e3326; border-radius: 14px; background: var(--surface); font: inherit; font-size: 1.8rem; line-height: 1; color: var(--ink); flex: none; }
+.crumb-link { border: 0; background: none; font: inherit; color: var(--ink); text-decoration: underline; padding: 8px 2px; min-height: 48px; }
+.place-arrow { margin-left: auto; font-size: 1.6rem; color: var(--muted); }
+.place-item small + .place-arrow { margin-left: 8px; }
+.center-item { background: #eef3ee; }

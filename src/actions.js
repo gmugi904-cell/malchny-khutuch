@@ -6,6 +6,7 @@ import { activatePlan, daysLeft, hasFullAccess, signPayload, verifyToken } from 
 import { budgetSummaryInner, loanResultInner, render, searchResultsHtml } from "./render.js";
 import { state } from "./state.js";
 import { searchPlaces } from "./lib/geocode.js";
+import { AIMAGS, bagsOf, soumsOf } from "./lib/admin.js";
 import { placeResultsHtml } from "./place-ui.js";
 import {
   clearLicense,
@@ -155,12 +156,14 @@ async function pickAimag(name) {
 function goHome() {
   state.placeQuery = "";
   state.placeResults = [];
+  state.placeAimag = "";
+  state.placeSoum = "";
   if (location.hash.startsWith("#/place")) location.hash = "#/";
 }
 
 async function choosePlace(place) {
   if (!place) return;
-  const label = place.aimag ? place.name + ", " + place.aimag : place.name;
+  const label = [place.name, place.soum, place.aimag].filter((x, i, all) => x && all.indexOf(x) === i).join(", ");
   state.wxLoading = true;
   goHome();
   render();
@@ -285,6 +288,44 @@ async function handle(act, el) {
   if (act === "gps") return useGps();
   if (act === "refresh-weather") return refreshWeather();
   if (act === "pick-result") return choosePlace(state.placeResults[Number(el.dataset.i)]);
+  if (act === "drill-aimag") {
+    state.placeAimag = AIMAGS[Number(el.dataset.i)] || "";
+    state.placeSoum = "";
+    render();
+    return;
+  }
+  if (act === "drill-soum") {
+    const list = soumsOf(state.placeAimag);
+    const soum = list[Number(el.dataset.i)];
+    if (!soum) return;
+    if (bagsOf(state.placeAimag, soum.name).length) {
+      state.placeSoum = soum.name;
+      render();
+      return;
+    }
+    return choosePlace({ name: soum.name, aimag: soum.aimag, lat: soum.lat, lon: soum.lon });
+  }
+  if (act === "pick-soum-center") {
+    const soum = soumsOf(state.placeAimag).find((x) => x.name === state.placeSoum);
+    if (!soum) return;
+    return choosePlace({ name: soum.name, aimag: soum.aimag, lat: soum.lat, lon: soum.lon });
+  }
+  if (act === "pick-bag") {
+    const bag = bagsOf(state.placeAimag, state.placeSoum)[Number(el.dataset.i)];
+    if (!bag) return;
+    return choosePlace({ name: bag.name, soum: bag.soum, aimag: bag.aimag, lat: bag.lat, lon: bag.lon });
+  }
+  if (act === "place-back") {
+    if (state.placeSoum) state.placeSoum = "";
+    else state.placeAimag = "";
+    render();
+    return;
+  }
+  if (act === "place-up-aimag") {
+    state.placeSoum = "";
+    render();
+    return;
+  }
   if (act === "pick-aimag") {
     const p = places[Number(el.dataset.i)];
     return choosePlace(p ? { name: p.name, lat: p.lat, lon: p.lon } : null);
