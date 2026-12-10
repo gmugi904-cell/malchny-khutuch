@@ -3,6 +3,8 @@ import "./styles.css";
 import { bind } from "./actions.js";
 import { markOfflineReady, render, setOnlineFlag } from "./render.js";
 import { readTrackerFix } from "./lib/tracker.js";
+import { startAuto } from "./auto.js";
+import { applyPastedText, reportPaste } from "./herd-actions.js";
 import { hydrate, refreshAccess, state } from "./state.js";
 
 window.addEventListener("beforeinstallprompt", (event) => {
@@ -13,7 +15,8 @@ window.addEventListener("beforeinstallprompt", (event) => {
 });
 
 window.addEventListener("hashchange", () => {
-  state.flash = null;
+  if (!state.flashSticky) state.flash = null;
+  state.flashSticky = false;
   state.confirmClear = false;
   state.confirmDelete = null;
   refreshAccess();
@@ -46,11 +49,13 @@ async function boot() {
   const shared = [params.get("text"), params.get("url"), params.get("title")].filter(Boolean).join("\n").trim();
   if (shared) state.pendingShare = shared;
   await hydrate();
-  if (shared && readTrackerFix(shared) && (!location.hash || location.hash === "#/")) {
-    location.hash = "#/herd/map";
+  if (shared && readTrackerFix(shared)) {
+    reportPaste(applyPastedText(shared, ""));
+    history.replaceState(null, "", location.pathname + location.hash);
   }
   bind();
   render();
+  startAuto();
 }
 
 boot();

@@ -163,3 +163,21 @@ export function matchHerd(herds, fix) {
 export function matchAnimal(animals, fix) {
   return matchHerd(animals, fix);
 }
+
+/** Spotter web portal page for one collar, or null when the number does not look right. */
+export function spotterUrl(trackerId) {
+  const id = String(trackerId || "").replace(/^#/, "").trim();
+  return /^\d{3,8}$/.test(id) ? `https://smartspotter.net/platform/mapm.php?id=${id}` : null;
+}
+
+/**
+ * Which herd a pasted fix belongs to: the id inside the text first; with no id, the herd
+ * the user tapped, then the only herd. An id that matches no herd needs a choice.
+ */
+export function resolveHerd(herds, fix, hintId) {
+  const list = herds || [];
+  const byId = matchHerd(list, fix);
+  if (byId) return byId;
+  if (fix?.deviceId) return null;
+  return list.find((item) => item.id === hintId) || (list.length === 1 ? list[0] : null);
+}

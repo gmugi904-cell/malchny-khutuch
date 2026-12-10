@@ -1,10 +1,12 @@
 import { ymdInUlaanbaatar } from "./lib/format.js";
 import { bogTotal, clampCount, eventById, headTotal, speciesById, withCount } from "./lib/herd.js";
-import { matchHerd, readTrackerFix } from "./lib/tracker.js";
+import { readTrackerFix, resolveHerd, spotterUrl } from "./lib/tracker.js";
+import { clearAwait, setAwait } from "./await.js";
 import { render } from "./render.js";
 import { saveDraft, savePlaces } from "./storage.js";
 import { saveHerd } from "./herd-store.js";
 import { state } from "./state.js";
+import { loadForecast } from "./weather.js";
 
 function today() {
   return ymdInUlaanbaatar(new Date()).replace(/-/g, ".");
@@ -18,7 +20,7 @@ function remember() {
   saveHerd(state.herd);
 }
 
-function addPosition(herdId, fix) {
+export function addPosition(herdId, fix) {
   const herd = (state.herd.herds || []).find((item) => item.id === herdId);
   if (!herd) return false;
   if (fix.deviceId && !herd.trackerId) herd.trackerId = String(fix.deviceId).replace(/^#/, "");
@@ -47,7 +49,69 @@ function addPosition(herdId, fix) {
   return true;
 }
 
-function readPhone() {
+let flashTimer = 0;
+
+/** Short message that fades by itself (used on the home screen). */
+export function flashTemp(type, text) {
+  state.flash = { type, text };
+  state.flashSticky = true;
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => {
+    state.flash = null;
+    state.flashSticky = false;
+    render();
+  }, 4000);
+}
+
+/**
+ * Save a pasted tracker message or Google Map link on the right herd.
+ * Order: id inside the text, then the herd the user tapped, then the only herd.
+ */
+export function applyPastedText(text, hintId) {
+  const fix = readTrackerFix(text);
+  if (!fix) return { ok: false, reason: "parse" };
+  const herds = state.herd.herds || [];
+  const herd = resolveHerd(herds, fix, hintId);
+  if (fix.lat == null) return { ok: false, reason: "nocoords", herd };
+  if (!herd) {
+    state.pendingFix = fix;
+    return { ok: false, reason: "choose" };
+  }
+  addPosition(herd.id, fix);
+  state.pendingFix = null;
+  clearAwait(String(text).trim());
+  return { ok: true, herd };
+}
+
+export function reportPaste(result) {
+  if (result.ok) flashTemp("ok", `${result.herd.name} ✓`);
+  else if (result.reason === "nocoords") flashTemp("bad", "Координат алга. Google Map холбоос хуулна уу.");
+  else if (result.reason === "parse") flashTemp("bad", "Уншиж чадсангүй.");
+}
+
+export async function pasteFromClipboard(hintId) {
+  let text = "";
+  try {
+    text = await navigator.clipboard.readText();
+  } catch {
+    text = "";
+  }
+  if (!text || !text.trim()) {
+    state.pasteHint = hintId || "";
+    location.hash = "#/paste";
+    return;
+  }
+  const result = applyPastedText(text, hintId);
+  if (!result.ok && result.reason === "parse") {
+    state.pasteHint = hintId || "";
+    location.hash = "#/paste";
+    return;
+  }
+  reportPaste(result);
+  render();
+}
+
+export function readPhone() {
   return new Promise((resolve) => {
     if (!navigator.geolocation) {
       resolve(null);
@@ -108,6 +172,88 @@ export function onHerdInput(target) {
 }
 
 export async function handleHerd(act, el) {
+  if (act === "herd-refresh") {
+    const herd = (state.herd.herds || []).find((item) => item.id === el.dataset.id);
+    const url = herd ? spotterUrl(herd.trackerId) : null;
+    if (!url) {
+      await pasteFromClipboard(el.dataset.id);
+      return true;
+    }
+    setAwait(herd.id);
+    render();
+    const opened = window.open(url, "_blank");
+    if (opened) {
+      try {
+        opened.opener = null;
+      } catch {
+        /* cross-origin policies may forbid this */
+      }
+    } else {
+      location.href = url;
+    }
+    return true;
+  }
+  if (act === "herd-paste") {
+    await pasteFromClipboard(el.dataset.id);
+    return true;
+  }
+  if (act === "paste-read") {
+    const box = document.getElementById("paste-box");
+    const result = applyPastedText(box ? box.value : "", state.pasteHint);
+    if (result.ok || result.reason === "choose") {
+      reportPaste(result);
+      location.hash = "#/";
+    } else {
+      reportPaste(result);
+      render();
+    }
+    return true;
+  }
+  if (act === "assign-fix") {
+    const fix = state.pendingFix;
+    if (fix && addPosition(el.dataset.id, fix)) {
+      const herd = state.herd.herds.find((item) => item.id === el.dataset.id);
+      state.pendingFix = null;
+      clearAwait();
+      flashTemp("ok", `${herd.name} ✓`);
+    }
+    render();
+    return true;
+  }
+  if (act === "cancel-fix") {
+    state.pendingFix = null;
+    render();
+    return true;
+  }
+  if (act === "card-toggle") {
+    state.homeMap = state.homeMap === el.dataset.id ? null : el.dataset.id;
+    render();
+    return true;
+  }
+  if (act === "home-locate") {
+    const phone = await readPhone();
+    if (!phone) flashTemp("bad", "Байршил алга. Зөвшөөрнө үү.");
+    else if (!state.here) await loadForecast({ slot: "here", lat: phone.lat, lon: phone.lon, label: "Миний байршил" });
+    render();
+    return true;
+  }
+  if (act === "delete-herd") {
+    const id = el.dataset.id;
+    if (state.confirmDelete !== id) {
+      state.confirmDelete = id;
+      flash("bad", "Дахин дарж устга.");
+      render();
+      return true;
+    }
+    state.herd.herds = (state.herd.herds || []).filter((item) => item.id !== id);
+    state.herd.positions = (state.herd.positions || []).filter((item) => item.herdId !== id);
+    if (state.herdForm.selectedHerd === id) state.herdForm.selectedHerd = "";
+    if (state.homeMap === id) state.homeMap = null;
+    state.confirmDelete = null;
+    remember();
+    render();
+    return true;
+  }
   if (act === "herd-bump") {
     const delta = Number(el.dataset.delta);
     const species = el.dataset.species;
@@ -359,12 +505,13 @@ export function bindHerdHeading() {
           : null;
     if (heading == null) return;
     state.heading = heading;
-    const arrow = document.querySelector("[data-arrow]");
-    if (!arrow || arrow.dataset.bearing === "") return;
-    const bearing = Number(arrow.dataset.bearing);
-    if (Number.isNaN(bearing)) return;
-    const turn = (((bearing - heading) % 360) + 360) % 360;
-    arrow.style.transform = `rotate(${turn}deg)`;
+    document.querySelectorAll("[data-arrow]").forEach((arrow) => {
+      if (arrow.dataset.bearing === "") return;
+      const bearing = Number(arrow.dataset.bearing);
+      if (Number.isNaN(bearing)) return;
+      const turn = (((bearing - heading) % 360) + 360) % 360;
+      arrow.style.transform = `rotate(${turn}deg)`;
+    });
   };
   window.addEventListener("deviceorientationabsolute", onHeading, true);
   window.addEventListener("deviceorientation", onHeading, true);

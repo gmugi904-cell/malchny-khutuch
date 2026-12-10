@@ -43,6 +43,10 @@ export const state = {
   herdOfferLoss: null,
   herdZoom: 13,
   heading: null,
+  pendingFix: null,
+  pasteHint: "",
+  homeMap: null,
+  flashSticky: false,
   pendingShare: ""
 };
 

@@ -12,6 +12,16 @@ const PATHS = {
   doc: `<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>`,
   bulb: `<path d="M9 18h6M10 21h4"/><path d="M8 14a5 5 0 1 1 8 0c-.8.8-1.5 1.6-1.5 3h-5c0-1.4-.7-2.2-1.5-3z"/>`,
   leaf: `<path d="M5 19c8 0 14-8 14-14-6 0-14 6-14 14z"/><path d="M5 19c4-4 8-6 12-6"/>`,
+  wind: `<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/>`,
+  drop: `<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>`,
+  snow: `<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>`,
+  alert: `<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/>`,
+  menu: `<path d="M4 7h16M4 12h16M4 17h16"/>`,
+  close: `<path d="M6 6l12 12M18 6 6 18"/>`,
+  refresh: `<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>`,
+  pin: `<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>`,
+  clip: `<rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2M9 11h6M9 15h4"/>`,
+  arrow: `<path d="M12 21V4M5 11l7-7 7 7"/>`,
   herd: `<circle cx="8" cy="8" r="2.2"/><circle cx="16" cy="8" r="2.2"/><path d="M4 19c.8-3 2.6-4.5 4-4.5S11 16 12 16s2.4-1.5 4-1.5S19 16 20 19"/>`
 };
 

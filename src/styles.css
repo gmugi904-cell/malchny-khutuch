@@ -81,33 +81,7 @@ p { margin: 8px 0; }
 .note { color: var(--muted); font-size: 0.98rem; }
 .kicker { color: var(--muted); font-weight: 700; margin-bottom: 0; }
 
-.tabbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 6;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  background: var(--surface);
-  border-top: 2px solid #1e3326;
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.tabbar a {
-  min-height: 68px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  text-decoration: none;
-  color: #3f3428;
-  font-size: 1rem;
-  font-weight: 800;
-}
-.tabbar a.active { color: var(--green-dark); }
 .ico { width: 28px; height: 28px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tabbar .ico { width: 28px; height: 28px; }
 .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .tile {
   display: flex;
@@ -421,3 +395,115 @@ td.src { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
   .hours li { grid-template-columns: 4.5rem 4rem 1fr 1fr; }
   .hours li span:last-child { grid-column: auto; color: inherit; }
 }
+
+/* ===== Minimal home, menu button, herd cards ===== */
+main { padding-bottom: 40px; }
+html { scroll-padding-bottom: 24px; }
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: #1e3326;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+.menu-btn .ico { width: 28px; height: 28px; }
+.top { padding-bottom: 10px; }
+.panel, .herd-card { background: var(--surface); border: 3px solid #1e3326; border-radius: 20px; padding: 12px; margin: 12px 0; box-shadow: var(--shadow); }
+.card-title { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: 1.45rem; }
+.card-title .ico { width: 32px; height: 32px; }
+.big-select { min-height: 60px; font-size: 1.15rem; font-weight: 800; margin-top: 10px; }
+.wx .btn { min-height: 60px; font-size: 1.2rem; gap: 10px; }
+.btn .ico { width: 26px; height: 26px; margin-right: 8px; }
+.wx-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.wx-place { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 800; font-size: 1.2rem; color: var(--ink); text-decoration: none; min-width: 0; }
+.wx-place span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wx-place .ico { width: 24px; height: 24px; flex: none; }
+.wx-head .icon-btn { width: 52px; padding: 0; display: grid; place-items: center; border: 2px solid #1e3326; border-radius: 14px; }
+.wx-head .icon-btn .ico { width: 26px; height: 26px; }
+.wx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wx-cell { background: var(--bg); border-radius: 16px; padding: 10px 12px; display: grid; gap: 2px; }
+.wx-cell.cur { background: #1e3326; color: #fff; }
+.wx-name { font-weight: 800; font-size: 1.05rem; }
+.wx-temp { font-size: 2.3rem; line-height: 1.05; letter-spacing: -0.03em; }
+.wx-cell.cold .wx-temp { color: #b3261e; }
+.wx-cell.cur.cold .wx-temp { color: #ffb4a8; }
+.wx-row { display: inline-flex; align-items: center; gap: 6px; font-size: 1.1rem; font-weight: 800; }
+.wx-row .ico { width: 22px; height: 22px; }
+.wx-row small { font-size: 0.8rem; font-weight: 700; opacity: 0.8; }
+.wx-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 12px 0 0; font-size: 1.1rem; }
+.wx-stamp { margin: 10px 0 0; color: var(--muted); font-size: 0.95rem; font-weight: 700; }
+.wx-stamp.off { color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 6px 10px; }
+.home-alert { display: flex; align-items: center; gap: 10px; }
+.home-alert .ico { width: 28px; height: 28px; flex: none; }
+.gps-head { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; }
+.gps-head h2 { margin: 0; font-size: 1.45rem; }
+.gps-head .help { margin: 0; position: relative; }
+.gps-head .help summary { width: 48px; height: 48px; min-height: 0; justify-content: center; border-radius: 50%; border: 2px solid #1e3326; list-style: none; font-size: 1.3rem; }
+.gps-head .help summary::-webkit-details-marker { display: none; }
+.gps-head .help p { position: absolute; right: 0; top: 52px; z-index: 4; width: 260px; margin: 0; padding: 12px; border-radius: 14px; background: #1e3326; color: #fff; font-size: 1rem; box-shadow: var(--shadow); }
+.herd-main { display: grid; gap: 6px; width: 100%; padding: 4px 2px 8px; border: 0; background: transparent; text-align: left; color: inherit; }
+.herd-main:disabled { opacity: 1; cursor: default; }
+.herd-name { font-weight: 800; font-size: 1.4rem; line-height: 1.2; }
+.herd-count { margin-left: 10px; padding: 2px 12px; border-radius: 999px; background: var(--sand); font-size: 1.1rem; }
+.herd-body { display: flex; align-items: center; gap: 16px; min-height: 76px; }
+.herd-arrow { display: grid; place-items: center; width: 72px; height: 72px; flex: none; border-radius: 50%; background: #1e3326; color: #fff; transition: transform 0.3s; }
+.herd-arrow .ico { width: 44px; height: 44px; stroke-width: 2.6; }
+.herd-dist { display: grid; line-height: 1.05; }
+.herd-dist strong { font-size: 2.8rem; letter-spacing: -0.03em; }
+.herd-dist small { font-size: 1.1rem; font-weight: 700; color: var(--muted); }
+.herd-empty { display: inline-flex; align-items: center; gap: 8px; font-size: 1.2rem; font-weight: 700; color: var(--muted); }
+.herd-empty .ico { width: 26px; height: 26px; }
+.herd-ago { font-size: 1.1rem; font-weight: 700; color: var(--muted); }
+.herd-ago.stale { color: var(--clay); }
+.herd-btn { width: 100%; min-height: 64px; font-size: 1.35rem; margin-top: 6px; }
+.herd-btn.paste { background: var(--clay); }
+.link-btn { display: block; width: 100%; min-height: 48px; margin-top: 4px; border: 0; background: transparent; color: var(--green-dark); font-weight: 800; text-decoration: underline; font-size: 1rem; }
+.map-wrap { position: relative; width: 320px; max-width: 100%; margin: 6px auto 10px; }
+.map-wrap .map-box { margin: 0; }
+.map-zoom { position: absolute; right: 8px; top: 8px; display: grid; gap: 6px; }
+.map-zoom button { width: 48px; height: 48px; border-radius: 12px; border: 2px solid #1e3326; background: #fff; font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.pin-big { width: 22px; height: 22px; }
+.map-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #8f4a28; opacity: 0.55; transform: translate(-50%, -50%); }
+.menu-grid { margin-top: 12px; }
+.menu-grid .tile { min-height: 84px; font-size: 1.2rem; }
+.sr { font-weight: 800; }
+#paste-box { min-height: 140px; font-size: 1.1rem; }
+.help.block { border-top: 1px solid var(--line); }
+.help p { margin: 6px 0; }
+
+.wx-rows { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.wx-temp { font-size: 2.1rem; }
+.wx-cell { padding: 8px 12px; gap: 0; }
+.wx-next { font-size: 1.02rem; gap: 2px 10px; margin-top: 10px; }
+.wx-stamp { margin-top: 8px; }
+.wx .btn { width: 100%; }
+.wx-rows { gap: 0 10px; }
+.wx-row { gap: 4px; }
+.wx-row .ico { width: 20px; height: 20px; }
+.wx-grid { gap: 6px; }
+.wx-grid { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.wx-cell { padding: 8px 2px; text-align: center; justify-items: center; border-radius: 14px; }
+.wx-name { font-size: 0.95rem; }
+.wx-temp { font-size: 1.55rem; letter-spacing: -0.04em; margin: 2px 0 4px; }
+.wx-rows { display: grid; gap: 2px; justify-items: start; }
+.wx-row { font-size: 1.05rem; }
+.home-alert { margin-top: 6px; padding: 8px 14px; font-size: 1.1rem; border-radius: 14px; }
+.home-alert .ico { width: 24px; height: 24px; }
+.panel.wx { padding: 8px 10px 10px; margin-top: 8px; }
+.wx-head { margin-bottom: 4px; }
+.wx-place { min-height: 44px; font-size: 1.1rem; }
+.wx-head .icon-btn { min-height: 44px; width: 48px; }
+.herd-arrow { width: 64px; height: 64px; }
+.herd-arrow .ico { width: 38px; height: 38px; }
+.herd-dist strong { font-size: 2.5rem; }
+.herd-body { min-height: 66px; }
+.herd-name { font-size: 1.3rem; }
+.herd-btn { min-height: 60px; }
+.gps-head { margin-top: 10px; }
+.gps-head h2 { font-size: 1.3rem; }

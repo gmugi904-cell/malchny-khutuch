@@ -3,7 +3,7 @@ import path from "node:path";
 import { chromium } from "playwright-core";
 
 const base = process.env.APP_URL || "http://127.0.0.1:4173";
-const out = path.resolve("docs/screenshots");
+const out = process.env.SHOTS_DIR || "/workspace/herder-shots/e2e";
 
 function forecastFixture() {
   const time = [];
@@ -62,17 +62,18 @@ await context.route("**/api.open-meteo.com/**", (route) => {
 });
 
 await page.goto(base, { waitUntil: "domcontentloaded" });
-await page.waitForSelector("[data-testid=updated]");
-assert((await page.locator("[data-testid=updated]").innerText()).includes("Сүүлд шинэчилсэн:"), "missing updated label");
-assert((await page.locator("[data-testid=status]").innerText()) === "Онлайн", "expected online");
+await page.waitForSelector("[data-testid=home-weather]");
+assert((await page.locator(".tabbar").count()) === 0, "bottom tab bar should be gone");
+assert((await page.locator("[data-testid=menu-btn]").count()) === 1, "menu button missing");
+assert((await page.locator(".tile").count()) === 0, "home must not have tiles");
 await shot("01-home.png");
-assert((await page.locator(".tile").count()) === 6, "home should have 6 groups");
-assert((await page.locator(".tabbar a").count()) === 3, "bottom nav should have 3 items");
 
-await page.locator("[data-testid=section-health]").click();
-await page.waitForSelector("[data-testid=group-care]");
+await page.locator("[data-testid=menu-btn]").click();
+await page.waitForSelector("[data-testid=menu]");
+assert((await page.locator("[data-testid=menu] .tile").count()) === 12, "menu should have 12 items");
+await shot("menu.png");
+await page.getByRole("link", { name: "Мал эмнэлэг" }).click();
 await page.waitForSelector("[data-testid=article-health-signs]");
-await page.waitForSelector("[data-testid=sub-waste]");
 await shot("after-section.png");
 await page.locator("[data-testid=article-health-signs]").click();
 await page.waitForSelector("[data-testid=article-body]");
@@ -178,7 +179,7 @@ await page.getByRole("button", { name: "Өвөлжөө болгон хадгал
 await page.waitForSelector("text=Өвөлжөөг хадгаллаа");
 await shot("13-weather.png", "[data-testid=warning-banner]");
 await page.goto(`${base}/#/`);
-await page.waitForSelector("[data-testid=home-temp]");
+await page.waitForSelector("[data-testid=home-weather] .wx-grid");
 await page.waitForSelector("[data-testid=home-warning]");
 await shot("after-home.png");
 await shot("home-mobile.png");
@@ -197,9 +198,8 @@ await page.reload({ waitUntil: "domcontentloaded" });
 await page.evaluate(() => {
   location.hash = "#/";
 });
-await page.waitForSelector("[data-testid=section-health]");
-assert((await page.locator("[data-testid=status]").innerText()) === "Офлайн", "offline pill missing");
-assert((await page.locator("[data-testid=updated]").innerText()).includes("Сүүлд шинэчилсэн:"), "offline content date missing");
+await page.waitForSelector("[data-testid=home-weather] .wx-grid");
+assert((await page.locator("[data-testid=home-updated]").innerText()).includes("Офлайн"), "offline note missing");
 await shot("14-offline-home.png");
 
 await page.goto(`${base}/#/tips`);

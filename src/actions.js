@@ -1,5 +1,5 @@
 import { places } from "./content.js";
-import { bindHerdHeading, handleHerd, onHerdInput, onHerdPhoto } from "./herd-actions.js";
+import { applyPastedText, bindHerdHeading, handleHerd, onHerdInput, onHerdPhoto, reportPaste } from "./herd-actions.js";
 import { THEFT_STEPS } from "./lib/checklist.js";
 import { buildComplaint } from "./lib/complaint.js";
 import { activatePlan, daysLeft, hasFullAccess, signPayload, verifyToken } from "./lib/plans.js";
@@ -168,6 +168,14 @@ function onField(event) {
   const target = event.target;
   if (!(target instanceof HTMLElement)) return;
   if (onHerdInput(target)) return;
+  if (target.dataset.paste) {
+    const result = applyPastedText(target.value, state.pasteHint);
+    if (result.ok || result.reason === "choose") {
+      reportPaste(result);
+      location.hash = "#/";
+    }
+    return;
+  }
   if (target.id === "q") {
     state.query = target.value;
     const box = document.getElementById("search-results");

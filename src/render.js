@@ -11,7 +11,8 @@ import { daysLeft, expiryNotice, hasFullAccess, planLabel, yearPrice } from "./l
 import { roundCoord, buildWarnings, groupByDay } from "./lib/forecast.js";
 import { articleHref, parseRoute } from "./lib/router.js";
 import { searchArticles } from "./lib/search.js";
-import { afterHerdRender, pageHerdCount, pageHerdMap, pageHerdMenu, PRIVACY } from "./herd-ui.js";
+import { afterHerdRender, pageHerdCount, pageHerdMap, pageHerdMenu, pagePaste, PRIVACY } from "./herd-ui.js";
+import { pageHome, pageMenu } from "./home-ui.js";
 import { state } from "./state.js";
 import { currentEntry, latestEntry } from "./weather.js";
 
@@ -31,7 +32,7 @@ function flashHtml() {
 function expiryHtml(route) {
   const notice = expiryNotice(state.license);
   if (!notice?.text) return "";
-  if (notice.level === "expired" && route.name !== "home" && route.name !== "subscribe") return "";
+  if (route.name !== "menu" && route.name !== "subscribe") return "";
   const kind = notice.level === "urgent" || notice.level === "expired" ? "urgent" : "soon";
   return `<p class="banner ${kind}" data-testid="expiry-banner" role="status">${escapeHtml(notice.text)}</p>`;
 }
@@ -51,8 +52,8 @@ function warningBanner(points) {
   if (!warnings.length) return "";
   const items = warnings.map((item) => `<li>${escapeHtml(item.text)}</li>`).join("");
   return `<div class="banner warn" role="status" data-testid="warning-banner">
-    <strong>Цаг агаарын анхааруулга</strong>
-    <p>Энэ бол аппын босго. Онцгой байдлын албан ёсны анхааруулга биш.</p>
+    <strong>Анхааруулга</strong>
+    <p class="note">Албан ёсны анхааруулга биш.</p>
     <ul>${items}</ul>
   </div>`;
 }
@@ -199,10 +200,10 @@ const GROUPS = {
 };
 
 const SECTION_PAGE = {
-  health: { title: "Эрүүл мэнд", back: "#/g/care" },
-  pasture: { title: "Бэлчээр, өвс", back: "#/g/care" },
-  breeding: { title: "Төл, үржил", back: "#/g/care" },
-  climate: { title: "Зуд, ган", back: "#/g/weather" }
+  health: { title: "Мал эмнэлэг", back: "#/menu" },
+  pasture: { title: "Бэлчээр", back: "#/menu" },
+  breeding: { title: "Төл, үржил", back: "#/menu" },
+  climate: { title: "Зуд, ган", back: "#/menu" }
 };
 
 function backLink(href) {
@@ -235,8 +236,6 @@ function articleBack(article) {
   if (article.section === "market") return "#/g/prices";
   if (article.section === "law") return "#/g/law";
   if (article.section === "finance") return "#/g/money";
-  if (article.section === "climate") return "#/g/weather";
-  if (["health", "pasture", "breeding"].includes(article.section)) return "#/g/care";
   return `#/s/${article.section}`;
 }
 
@@ -267,7 +266,7 @@ function articleList(sectionId) {
 
 function pageGroup(id) {
   const group = GROUPS[id];
-  if (!group) return `${backLink("#/")}<h1>Хэсэг олдсонгүй</h1>`;
+  if (!group) return `${backLink("#/menu")}<h1>Хэсэг олдсонгүй</h1>`;
   const body = group.blocks
     ? group.blocks
         .map((block) => {
@@ -280,41 +279,9 @@ function pageGroup(id) {
         })
         .join("")
     : group.subs.map(subLink).join("");
-  return `${backLink("#/")}
+  return `${backLink("#/menu")}
     <h1 data-testid="group-${id}">${escapeHtml(group.title)}</h1>
     ${body}`;
-}
-
-function pageHome() {
-  const entry = latestEntry();
-  let alert = "";
-  let detail = `<span class="meta">Өнөөдрийг харах</span>`;
-  if (entry?.points?.length) {
-    const today = groupByDay(entry.points)[0];
-    const range = today ? `${formatMeasure(today.tMin)}° … ${formatMeasure(today.tMax)}°` : "";
-    const place = entry.label ? ` · ${escapeHtml(entry.label)}` : "";
-    detail = `<span class="temp" data-testid="home-temp">${range}</span><span class="meta">Өнөөдөр${place}</span>`;
-    const labels = warningLabels(entry.points);
-    if (labels.length) {
-      alert = `<a class="home-alert" href="#/weather" data-testid="home-warning">Анхааруулга: ${escapeHtml(labels.join(" · "))}</a>`;
-    }
-  }
-  return `${alert}
-    <div class="home-grid">
-      <a class="tile tile-weather" data-testid="section-weather" href="#/g/weather">
-        <span class="tile-top">${icon("climate")}<span>Цаг агаар</span></span>
-        ${detail}
-      </a>
-      <a class="tile" data-testid="section-health" href="#/g/care">${icon("health")}<span>Мал аж ахуй</span></a>
-      <a class="tile" data-testid="section-herd" href="#/herd">${icon("herd")}<span>Миний мал</span></a>
-      <a class="tile" data-testid="section-market" href="#/g/prices">${icon("market")}<span>Үнэ ханш</span></a>
-      <a class="tile" data-testid="section-law" href="#/g/law">${icon("law")}<span>Хууль ба дэмжлэг</span></a>
-      <a class="tile tile-span" data-testid="section-finance" href="#/g/money">${icon("finance")}<span>Санхүү</span></a>
-    </div>
-    <p class="note">Эмч, хуульчийн оронд биш.</p>
-    <div id="install-slot" ${state.installPrompt ? "" : "hidden"}>
-      <button type="button" class="btn btn-secondary" data-act="install">Утасны нүүрэнд нэмэх</button>
-    </div>`;
 }
 
 function pageSection(id) {
@@ -329,7 +296,7 @@ function pageSection(id) {
       ${priceTable()}`;
   }
   const meta = SECTION_PAGE[id];
-  if (!meta) return `${backLink("#/")}<h1>Хэсэг олдсонгүй</h1>`;
+  if (!meta) return `${backLink("#/menu")}<h1>Хэсэг олдсонгүй</h1>`;
   const extra = id === "health" ? contactLinks() : "";
   const wasteLink =
     id === "pasture"
@@ -349,7 +316,7 @@ function pageSection(id) {
 
 function pageArticle(id) {
   const article = articleById(id);
-  if (!article) return `${backLink("#/")}<h1>Нийтлэл олдсонгүй</h1>`;
+  if (!article) return `${backLink("#/menu")}<h1>Нийтлэл олдсонгүй</h1>`;
   if (article.route === "/theft") return pageTheft();
   const locked = article.access === "premium" && !state.full;
   const offer = yearPrice(state.license);
@@ -469,7 +436,7 @@ function moneyRows(kind, rows) {
 function pageBudget() {
   return `${backLink("#/g/money")}
     <h1>Өрхийн төсөв</h1>
-    <p>Тоо зөвхөн энэ утсанд хадгалагдана. Нягтлан, татварын тайлан биш.</p>
+    <p class="note">Зөвхөн энэ утсанд.</p>
     <label>Сар<input data-budget="meta" data-key="month" value="${escapeHtml(state.budget.month)}" placeholder="2026.12" /></label>
     <h2>Орлого</h2>
     ${moneyRows("incomes", state.budget.incomes)}
@@ -496,11 +463,11 @@ function pageLoan() {
   const loan = state.loan;
   return `${backLink("#/g/money")}
     <h1>Зээлийн тооцоо</h1>
-    <p>Анхны хүү 22% нь жишээ. Банкны санал биш.</p>
+    <p class="note">Жишээ хүү. Банкны санал биш.</p>
     <label>Зээлийн дүн (₮)<input data-loan="principal" inputmode="decimal" value="${escapeHtml(loan.principal)}" data-testid="loan-principal" /></label>
     <label>Жилийн хүү (%)<input data-loan="rate" inputmode="decimal" value="${escapeHtml(loan.rate)}" data-testid="loan-rate" /></label>
     <label>Хугацаа (сар)<input data-loan="months" inputmode="numeric" value="${escapeHtml(loan.months)}" data-testid="loan-months" /></label>
-    <button type="button" class="btn btn-secondary" data-act="loan-example">Жишээ: 1 000 000₮, 22%, 12 сар</button>
+    <button type="button" class="btn btn-secondary" data-act="loan-example">Жишээ</button>
     <div id="loan-out">${loanResultInner(loan)}</div>`;
 }
 
@@ -529,7 +496,7 @@ function weatherDays(points) {
 
 function slotCard(slot, title) {
   const saved = state.places[slot];
-  if (!saved) return `<div class="slot"><h3>${title}</h3><p class="note">Хадгалаагүй. 2 хүртэл цэг: өвөлжөө, зуслан.</p></div>`;
+  if (!saved) return `<div class="slot"><h3>${title}</h3><p class="note">Хадгалаагүй</p></div>`;
   return `<div class="slot">
     <h3>${title}</h3>
     <p>${escapeHtml(saved.label || "")}<br>${roundCoord(saved.lat)}, ${roundCoord(saved.lon)}</p>
@@ -544,7 +511,7 @@ function pageWeather() {
     .map((item) => `<option value="${escapeHtml(item.name)}">${escapeHtml(item.name)}</option>`)
     .join("");
   const hereLabel = state.here ? `${escapeHtml(state.here.label)} · ${roundCoord(state.here.lat)}, ${roundCoord(state.here.lon)}` : "Байршил сонгоогүй";
-  let body = `<p class="note">Миний байршил, эсвэл аймгийн төвөөс сонгоно уу.</p>`;
+  let body = "";
   if (state.wxLoading) body = `<p data-testid="weather-loading">Цаг агаар татаж байна…</p>`;
   if (entry?.points?.length) {
     const cachedNote = !state.online || state.wxError ? " · хадгалсан мэдээ" : "";
@@ -558,9 +525,8 @@ function pageWeather() {
   }
   const winterLabel = state.places.winter ? "Өвөлжөөг солих" : "Өвөлжөө болгон хадгалах";
   const summerLabel = state.places.summer ? "Зусланг солих" : "Зуслан болгон хадгалах";
-  return `${backLink("#/g/weather")}
-    <h1>Өнөөдрийн цаг агаар</h1>
-    <p>7 хоног. 3 цаг тутам.</p>
+  return `${backLink("#/menu")}
+    <h1>Цаг агаар</h1>
     <div class="stack">
       <button type="button" class="btn btn-primary" data-act="gps" data-testid="gps">Миний байршил</button>
       <button type="button" class="btn btn-secondary" data-act="refresh-weather" data-testid="refresh-weather">Шинэчлэх</button>
@@ -572,7 +538,6 @@ function pageWeather() {
         ${options}
       </select>
     </label>
-    <p class="note">Аймгийн төвийн ойролцоо цэг. Өвөлжөө, зуслангаа GPS-ээр хадгална уу.</p>
     <div class="stack">
       <button type="button" class="btn btn-secondary" data-act="save-slot" data-slot="winter">${winterLabel}</button>
       <button type="button" class="btn btn-secondary" data-act="save-slot" data-slot="summer">${summerLabel}</button>
@@ -585,7 +550,7 @@ function pageWeather() {
 
 export function searchResultsHtml(query) {
   const q = String(query || "").trim();
-  if (!q) return `<p class="note">Нийтлэл, өвчин, хулгай, ноолуур, зээл гэж хайна уу. Интернет хэрэггүй.</p>`;
+  if (!q) return "";
   const hits = searchArticles([...articles, tipsArticle(), wasteArticle()], q);
   if (!hits.length) return `<p data-testid="search-empty">Олдсонгүй. Өөр үгээр хайна уу.</p>`;
   return hits
@@ -673,21 +638,21 @@ function tipCards(items, testid) {
 function pageTips() {
   return `${backLink("#/g/money")}
     <h1>Арвич хямгач байх зөвлөгөө</h1>
-    <blockquote>Ерөнхий зөвлөгөө. Банк, хуулийн зөвлөгөөг орлохгүй. Айл бүрийн орлого, өр өөр. Дүнгээ өөрсдөө тогтооно.</blockquote>
+    <p class="note">Ерөнхий зөвлөгөө.</p>
     ${tipCards(tips, "tip-card")}
     <p class="note">${escapeHtml(DISCLAIMER)}</p>`;
 }
 
 function pageWaste() {
-  return `${backLink("#/g/care")}
+  return `${backLink("#/s/pasture")}
     <h1>Хог хаягдлыг байгальд ээлтэй шийдэх</h1>
-    <blockquote>Ерөнхий зөвлөгөө. Сумын эмч, байгаль хамгааллын журмыг орлохгүй. Гэнэт үхсэн мал, эмийн хаягдлыг өөрөө бүү шийд.</blockquote>
+    <p class="note">Ерөнхий зөвлөгөө. Үхсэн мал, эмийн хаягдлыг сумын эмчээс асуу.</p>
     ${tipCards(wasteTips, "waste-card")}
     <p class="note">${escapeHtml(DISCLAIMER)}</p>`;
 }
 
 function pageSearch() {
-  return `<h1>Хайлт</h1>
+  return `${backLink("#/menu")}<h1>Хайлт</h1>
     <label>Хайх үг
       <input id="q" data-testid="search" type="search" enterkeyhint="search" value="${escapeHtml(state.query)}" placeholder="Жишээ: зуд, 17.12, ноолуур" />
     </label>
@@ -699,7 +664,7 @@ function pageSubscribe() {
   const active = hasFullAccess(payload);
   const offer = yearPrice(payload);
   const days = daysLeft(payload);
-  let status = `<div class="plan"><h2>Үнэгүй горим</h2><p>Зарим нийтлэл нээлттэй. Цаг агаар, төсөв, зээл, малын хулгайн заавар үнэгүй.</p></div>`;
+  let status = `<div class="plan"><h2>Үнэгүй</h2></div>`;
   if (payload && active) {
     const until = formatContentDate(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(payload.expiresAt)));
     status = `<div class="plan" data-testid="plan-status">
@@ -708,17 +673,13 @@ function pageSubscribe() {
       <p class="note">Бодит төлбөр хийгдээгүй. Демо кодоор нээгдсэн.</p>
     </div>`;
   } else if (payload) {
-    status = `<div class="plan"><h2>Эрх дууссан</h2><p>Үнэгүй горимд шилжсэн. Туршилт авч байсан бол жилийн үнэ 34 000₮.</p></div>`;
+    status = `<div class="plan"><h2>Эрх дууссан</h2></div>`;
   }
   const yearNote = offer.credited
     ? `Туршилтын 5 000₮-ийг хассан. Үндсэн үнэ ${tugrik(offer.list)}.`
     : `Туршилтаас шилжвэл ${tugrik(34000)} (туршилтын 5 000₮-ийг хасна).`;
-  return `<h1>Эрх идэвхжүүлэх</h1>
+  return `${backLink("#/menu")}<h1>Эрх</h1>
     ${status}
-    <article class="plan">
-      <h2>Үнэгүй</h2>
-      <p>Зарим нийтлэл, цаг агаар, өрхийн төсөв, зээлийн тооцоо, малын хулгайн 7 алхам, өргөдлийн загвар.</p>
-    </article>
     <article class="plan">
       <h2>Эхний сарын туршилт — ${tugrik(5000)}</h2>
       <p>30 хоног бүх нийтлэл.</p>
@@ -760,6 +721,8 @@ function pageSubscribe() {
 
 function pageBody(route) {
   if (route.name === "home") return pageHome();
+  if (route.name === "menu") return `${licenseChip()}${pageMenu()}`;
+  if (route.name === "paste") return pagePaste();
   if (route.name === "group") return pageGroup(route.id);
   if (route.name === "section") return pageSection(route.id);
   if (route.name === "article") return pageArticle(route.id);
@@ -783,6 +746,8 @@ function pageTitle(route) {
   if (route.name === "article") return articleById(route.id)?.title || appConfig.name;
   const titles = {
     home: appConfig.name,
+    menu: "Цэс",
+    paste: "Буулгах",
     weather: "Цаг агаар",
     search: "Хайлт",
     subscribe: "Эрх идэвхжүүлэх",
@@ -797,34 +762,23 @@ function pageTitle(route) {
   return titles[route.name] || appConfig.name;
 }
 
-function tab(route, name, href, label, iconName) {
-  const homeLike = name === "home" && route.name !== "search" && route.name !== "subscribe";
-  const active = name === "home" ? homeLike : route.name === name;
-  return `<a href="${href}" class="${active ? "active" : ""}" ${active ? 'aria-current="page"' : ""}>${icon(iconName)}<span>${label}</span></a>`;
-}
-
 function shell(route, body) {
-  const ready = state.offlineReady ? "Офлайн бэлэн" : "Нээвэл офлайн болно";
+  const menuOpen = route.name === "menu";
+  const menuBtn = menuOpen
+    ? `<a class="menu-btn" href="#/" data-testid="menu-btn">${icon("close")}<span>Хаах</span></a>`
+    : `<a class="menu-btn" href="#/menu" data-testid="menu-btn">${icon("menu")}<span>Цэс</span></a>`;
   return `<div class="app">
     <header class="top">
       <div class="top-row">
         <a class="brand" href="#/">${escapeHtml(appConfig.name)}</a>
-        <span class="pill ${state.online ? "on" : "off"}" data-testid="status">${state.online ? "Онлайн" : "Офлайн"}</span>
+        ${menuBtn}
       </div>
-      <p class="updated" data-testid="updated">Сүүлд шинэчилсэн: ${escapeHtml(formatContentDate(appConfig.contentUpdated))}</p>
-      <p class="ready" data-testid="offline-ready">${ready}</p>
-      ${licenseChip()}
     </header>
     <main id="main">
       ${expiryHtml(route)}
       ${flashHtml()}
       ${body}
     </main>
-    <nav class="tabbar" aria-label="Үндсэн цэс">
-      ${tab(route, "home", "#/", "Нүүр", "home")}
-      ${tab(route, "search", "#/search", "Хайх", "search")}
-      ${tab(route, "subscribe", "#/subscribe", "Эрх", "key")}
-    </nav>
   </div>`;
 }
 
@@ -845,6 +799,7 @@ function paint() {
   }
   lastRouteKey = key;
   afterHerdRender();
+  document.getElementById("paste-box")?.focus();
 }
 
 export function render() {
