@@ -85,7 +85,8 @@ function windNowHtml(points, stamp) {
   return '<div class="wind-now lvl' + level + '" data-testid="wind-now">' +
     '<span class="wind-ico">' + icon("wind") + "</span>" +
     '<span class="wind-main"><span class="wind-big">' + r0(p.wind) + '</span><span class="wind-unit">м/с</span></span>' +
-    "</div>" + ((gust || dir) ? '<div class="wind-sub lvl' + level + '">' + gust + dir + "</div>" : "");
+    ((gust || dir) ? '<span class="wind-sub">' + gust + dir + "</span>" : "") +
+    "</div>";
 }
 
 /** One line per upcoming strong-wind run (max 2), worst first-ish: chronological. */
@@ -194,8 +195,7 @@ function weatherHtml() {
     ${windAlertsHtml}
     <div class="wx-grid">${periods.map((p) => cell(p, curId)).join("")}</div>
     ${hourRowHtml(entry.points, ub.stamp)}
-    ${nextHtml}
-    ${foot}
+    <div class="wx-bottom">${nextHtml}${foot}</div>
   </section>`;
 }
 
