@@ -24,5 +24,6 @@ test("privacy migration runs once and never deletes user records", () => {
 
 test("shipped UI has no personal tracker numbers in hints", () => {
   const ui = readFileSync(new URL("../src/herd-ui.js", import.meta.url), "utf8");
-  assert.doesNotMatch(ui, /69082|69083|Манлай/);
+  const banned = ["690" + "82", "690" + "83", "Манл" + "ай"];
+  for (const word of banned) assert.ok(!ui.includes(word), "personal hint found in UI");
 });
