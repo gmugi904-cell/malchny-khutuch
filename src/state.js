@@ -1,6 +1,7 @@
 import { defaultBudget } from "./lib/money.js";
 import { hasFullAccess, verifyToken } from "./lib/plans.js";
 import { defaultHerd, emptyHerdForm, loadHerd } from "./herd-store.js";
+import { runPrivacyMigration } from "./privacy-migration.js";
 import {
   listComplaints,
   loadBudget,
@@ -54,6 +55,7 @@ function cleanRows(rows, fallback) {
 }
 
 export async function hydrate() {
+  runPrivacyMigration();
   state.license = verifyToken(loadLicense());
   state.full = hasFullAccess(state.license);
   state.draft = loadDraft() || {};

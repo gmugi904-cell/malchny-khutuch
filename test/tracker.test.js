@@ -6,8 +6,8 @@ import { bogTotal } from "../src/lib/herd.js";
 import { bearingDeg, distanceKm } from "../src/lib/geo.js";
 
 test("parses a Spotter collar SMS used in Mongolia", () => {
-  const fix = parseTrackerText("#6009; өвөлжөө-с Баруун урд 1,5 км … (51.167726, 71.457866)");
-  assert.equal(fix.deviceId, "6009");
+  const fix = parseTrackerText("#50001; өвөлжөө-с Баруун урд 1,5 км … (51.167726, 71.457866)");
+  assert.equal(fix.deviceId, "50001");
   assert.equal(fix.lat, 51.167726);
   assert.equal(fix.lon, 71.457866);
   assert.match(fix.note, /өвөлжөө-с Баруун урд 1,5 км/);
@@ -41,14 +41,14 @@ test("parses plain lat,lon and named lat/long without treating 1,5 as a coordina
 
 test("matches a Spotter id to the herd, including a portal link with no coordinates", () => {
   const herds = [
-    { id: "h1", name: "Их сүрэг", trackerId: "69082" },
-    { id: "h2", name: "Бага сүрэг", trackerId: "69083" }
+    { id: "h1", name: "Их сүрэг", trackerId: "70001" },
+    { id: "h2", name: "Бага сүрэг", trackerId: "70002" }
   ];
-  const link = parseTrackerText("https://smartspotter.net/platform/mapm.php?id=69082");
-  assert.equal(link.deviceId, "69082");
+  const link = parseTrackerText("https://smartspotter.net/platform/mapm.php?id=70001");
+  assert.equal(link.deviceId, "70001");
   assert.equal(link.lat, null);
   assert.equal(matchHerd(herds, link).name, "Их сүрэг");
-  const sms = parseTrackerText("#69083; өвөлжөө (47.5, 104.2)");
+  const sms = parseTrackerText("#70002; өвөлжөө (47.5, 104.2)");
   assert.equal(matchHerd(herds, sms).name, "Бага сүрэг");
 });
 
@@ -56,16 +56,16 @@ test("moves an old per-animal collar onto one herd", () => {
   const next = migrateToHerds({
     counts: { horse: 80, cattle: 0, camel: 0, sheep: 0, goat: 0 },
     animals: [
-      { id: "a1", name: "Хүрэн", species: "horse", trackerId: "69082", color: "хүрэн", brand: "", tag: "" },
-      { id: "a2", name: "Шарга", species: "horse", trackerId: "69082", color: "", brand: "дугуй", tag: "12" }
+      { id: "a1", name: "Хүрэн", species: "horse", trackerId: "70001", color: "хүрэн", brand: "", tag: "" },
+      { id: "a2", name: "Шарга", species: "horse", trackerId: "70001", color: "", brand: "дугуй", tag: "12" }
     ],
     positions: [{ id: "p1", animalId: "a1", lat: 47.1, lon: 106.1, time: "2026-12-10T00:00:00.000Z" }]
   });
   assert.equal(next.herds.length, 1);
-  assert.equal(next.herds[0].trackerId, "69082");
+  assert.equal(next.herds[0].trackerId, "70001");
   assert.equal(next.herds[0].animals.length, 2);
   assert.equal(next.herds[0].animals[0].trackerId, undefined);
-  assert.equal(next.positions[0].herdId, "h_69082");
+  assert.equal(next.positions[0].herdId, "h_70001");
   assert.equal(next.herds[0].count, 0);
 });
 

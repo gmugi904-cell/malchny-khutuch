@@ -222,14 +222,14 @@ export function pageHerdMap() {
     <h2>Сүүлийн 20 цэг</h2>
     ${trail ? `<ol class="trail">${trail}</ol>` : `<p class="note">Одоогоор хоосон.</p>`}
     <h2>Сүрэг нэмэх</h2>
-    <p class="note">Нэг сүрэгт нэг хүзүүвч. Жишээ нь адуун сүрэг 69082.</p>
-    <label>Нэр<input data-herd="herdName" value="${escapeHtml(form.herdName)}" placeholder="Их сүрэг" /></label>
+    <p class="note">Нэг сүрэгт нэг хүзүүвч.</p>
+    <label>Нэр<input data-herd="herdName" value="${escapeHtml(form.herdName)}" placeholder="Сүргийн нэр" /></label>
     <label>Ямар мал
       <select data-herd="herdSpecies">${typeOptions}</select>
     </label>
     <label>Толгой<input data-herd="herdCount" inputmode="numeric" value="${escapeHtml(form.herdCount)}" /></label>
-    <label>GPS дугаар<input data-herd="herdTracker" inputmode="numeric" value="${escapeHtml(form.herdTracker)}" placeholder="69082" /></label>
-    <label>Тэмдэглэл<input data-herd="herdNote" value="${escapeHtml(form.herdNote)}" placeholder="Манлай гүүнд зүүсэн" /></label>
+    <label>GPS дугаар<input data-herd="herdTracker" inputmode="numeric" value="${escapeHtml(form.herdTracker)}" placeholder="GPS дугаар" /></label>
+    <label>Тэмдэглэл<input data-herd="herdNote" value="${escapeHtml(form.herdNote)}" placeholder="Заавал биш" /></label>
     <label>Зураг (заавал биш)<input type="file" accept="image/*" data-herd-photo="herd" /></label>
     ${form.herdPhoto ? `<img class="animal-photo" alt="" src="${form.herdPhoto}" />` : ""}
     <button type="button" class="btn btn-primary" data-act="save-herd" data-testid="save-herd">Сүрэг хадгалах</button>
