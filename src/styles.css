@@ -507,3 +507,72 @@ html { scroll-padding-bottom: 24px; }
 .herd-btn { min-height: 60px; }
 .gps-head { margin-top: 10px; }
 .gps-head h2 { font-size: 1.3rem; }
+
+/* Wind-first weather card */
+.change-btn { margin-left: auto; flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid #1e3326; border-radius: 14px; font-weight: 800; font-size: 1rem; color: var(--ink); text-decoration: none; }
+.wind-now { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 16px; margin-bottom: 8px; background: #eef3ee; }
+.wind-now .wind-ico { display: grid; }
+.wind-now .wind-ico .ico { width: 30px; height: 30px; }
+.wind-big { font-size: 3.4rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; }
+.wind-unit { font-size: 1.2rem; font-weight: 800; align-self: flex-end; padding-bottom: 6px; }
+.wind-side { margin-left: auto; display: grid; justify-items: end; gap: 2px; font-weight: 800; font-size: 1.15rem; text-align: right; }
+.wind-gust { opacity: 0.85; }
+.wind-dir { display: inline-flex; align-items: center; gap: 6px; }
+.wind-arrow, .hr-arrow { display: inline-flex; }
+.wind-arrow .ico { width: 24px; height: 24px; }
+.wind-now.lvl1, .wind-alert.lvl1, .hr-wind.lvl1 { background: #ffd98a; color: #4a2c00; }
+.wind-now.lvl2, .wind-alert.lvl2, .hr-wind.lvl2 { background: #c62828; color: #fff; }
+.wind-alert { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 10px 12px; border-radius: 16px; font-weight: 900; font-size: 1.1rem; text-decoration: none; border: 3px solid #1e3326; }
+.wind-alert .ico { width: 26px; height: 26px; flex: none; }
+.hr-row { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; margin-top: 8px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.hr-cell { flex: 0 0 auto; min-width: 64px; display: grid; justify-items: center; gap: 1px; padding: 6px 4px; border-radius: 12px; background: var(--bg); scroll-snap-align: start; position: relative; }
+.hr-day { position: absolute; top: -2px; right: 2px; font-size: 0.6rem; font-weight: 800; color: var(--muted); }
+.hr-time { font-weight: 800; font-size: 0.95rem; }
+.hr-temp { font-size: 1.35rem; line-height: 1.1; }
+.hr-feels { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+.hr-wind { display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; padding: 2px 6px; border-radius: 8px; font-weight: 900; font-size: 1.05rem; background: #eef3ee; }
+.hr-gust { font-size: 0.8rem; font-weight: 700; opacity: 0.8; }
+.hr-gust::before { content: "("; }
+.hr-gust::after { content: ")"; }
+.hr-arrow .ico { width: 16px; height: 16px; }
+.wx-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.wx-foot .wx-stamp { margin: 0; }
+.windy-link { flex: none; font-weight: 900; font-size: 1rem; color: var(--ink); text-decoration: none; border: 2px solid #1e3326; border-radius: 12px; padding: 6px 12px; }
+.place-search { width: 100%; min-height: 60px; font-size: 1.25rem; padding: 0 14px; border: 3px solid #1e3326; border-radius: 16px; box-sizing: border-box; }
+.place-list { display: grid; gap: 8px; }
+.place-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 8px 14px; border: 2px solid #1e3326; border-radius: 14px; background: var(--surface); font: inherit; font-weight: 800; font-size: 1.15rem; text-align: left; color: var(--ink); }
+.place-item small { margin-left: auto; font-weight: 700; color: var(--muted); font-size: 0.95rem; }
+.place-item .ico { width: 22px; height: 22px; flex: none; }
+.place-h { margin: 8px 0 0; font-size: 1.15rem; }
+
+/* Compact wind card */
+.wind-now { padding: 4px 12px; margin-bottom: 6px; gap: 6px; }
+.wind-big { font-size: 3rem; }
+.wind-unit { white-space: nowrap; align-self: flex-end; padding-bottom: 8px; font-size: 1.1rem; }
+.wind-side { font-size: 1.05rem; gap: 0; }
+.wind-alert { margin: 0 0 6px; padding: 6px 10px; font-size: 1rem; border-width: 2px; border-radius: 12px; }
+.wind-alert .ico { width: 22px; height: 22px; }
+.hr-row { margin-top: 6px; }
+.hr-cell { min-width: 60px; padding: 4px 3px; }
+.hr-temp { font-size: 1.25rem; }
+.wx-cell { padding: 6px 2px; }
+.wx-temp { font-size: 1.9rem; }
+.wx-head { margin-bottom: 6px; }
+.panel.wx { padding: 10px; }
+
+.hr-time { display: grid; justify-items: center; line-height: 1.1; }
+.hr-day { position: static; display: block; font-size: 0.62rem; line-height: 1; color: var(--muted); }
+.wind-alert { white-space: normal; line-height: 1.2; }
+
+.wind-alert { font-size: 0.98rem; padding: 5px 10px; }
+.wx-next { margin-top: 6px; }
+.wx-foot { margin-top: 4px; }
+.windy-link { padding: 4px 10px; }
+
+.wind-alert { font-size: 0.9rem; white-space: nowrap; }
+.wind-alert span { overflow: hidden; text-overflow: ellipsis; }
+.home-alert { padding: 6px 14px; }
+
+.wind-alert { font-size: 1rem; white-space: normal; padding: 6px 10px; }
+.wind-alert span { overflow: visible; }
+.wind-alert .ico { display: none; }

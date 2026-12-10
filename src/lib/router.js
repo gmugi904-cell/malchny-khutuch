@@ -1,4 +1,4 @@
-const PAGES = new Set(["menu", "paste", "weather", "search", "subscribe", "theft", "complaint", "budget", "loan", "tips", "waste"]);
+const PAGES = new Set(["menu", "paste", "weather", "search", "subscribe", "theft", "complaint", "budget", "loan", "tips", "waste", "place"]);
 
 export function parseRoute(hash) {
   const clean = String(hash || "#/").replace(/^#/, "").split("?")[0];

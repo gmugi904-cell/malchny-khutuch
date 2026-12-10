@@ -13,6 +13,7 @@ import { articleHref, parseRoute } from "./lib/router.js";
 import { searchArticles } from "./lib/search.js";
 import { afterHerdRender, pageHerdCount, pageHerdMap, pageHerdMenu, pagePaste, PRIVACY } from "./herd-ui.js";
 import { pageHome, pageMenu } from "./home-ui.js";
+import { pagePlace } from "./place-ui.js";
 import { state } from "./state.js";
 import { currentEntry, latestEntry } from "./weather.js";
 
@@ -723,6 +724,7 @@ function pageBody(route) {
   if (route.name === "home") return pageHome();
   if (route.name === "menu") return `${licenseChip()}${pageMenu()}`;
   if (route.name === "paste") return pagePaste();
+  if (route.name === "place") return pagePlace();
   if (route.name === "group") return pageGroup(route.id);
   if (route.name === "section") return pageSection(route.id);
   if (route.name === "article") return pageArticle(route.id);
@@ -748,6 +750,7 @@ function pageTitle(route) {
     home: appConfig.name,
     menu: "Цэс",
     paste: "Буулгах",
+    place: "Газар",
     weather: "Цаг агаар",
     search: "Хайлт",
     subscribe: "Эрх идэвхжүүлэх",

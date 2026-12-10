@@ -5,6 +5,8 @@ import { buildComplaint } from "./lib/complaint.js";
 import { activatePlan, daysLeft, hasFullAccess, signPayload, verifyToken } from "./lib/plans.js";
 import { budgetSummaryInner, loanResultInner, render, searchResultsHtml } from "./render.js";
 import { state } from "./state.js";
+import { searchPlaces } from "./lib/geocode.js";
+import { placeResultsHtml } from "./place-ui.js";
 import {
   clearLicense,
   deleteComplaint,
@@ -121,6 +123,7 @@ function useGps() {
   render();
   navigator.geolocation.getCurrentPosition(
     async (pos) => {
+      if (location.hash.startsWith("#/place")) location.hash = "#/";
       await loadForecast({
         slot: "here",
         lat: pos.coords.latitude,
@@ -145,7 +148,57 @@ async function pickAimag(name) {
   state.wxLoading = true;
   render();
   await loadForecast({ slot: "here", lat: place.lat, lon: place.lon, label: place.name });
+  goHome();
   render();
+}
+
+function goHome() {
+  state.placeQuery = "";
+  state.placeResults = [];
+  if (location.hash.startsWith("#/place")) location.hash = "#/";
+}
+
+async function choosePlace(place) {
+  if (!place) return;
+  const label = place.aimag ? place.name + ", " + place.aimag : place.name;
+  state.wxLoading = true;
+  goHome();
+  render();
+  await loadForecast({ slot: "here", lat: place.lat, lon: place.lon, label });
+  render();
+}
+
+let placeTimer = 0;
+let placeSeq = 0;
+function onPlaceSearch(value) {
+  state.placeQuery = value;
+  clearTimeout(placeTimer);
+  const seq = ++placeSeq;
+  if (value.trim().length < 2) {
+    state.placeResults = [];
+    state.placeSearching = false;
+    paintPlaceResults();
+    return;
+  }
+  state.placeSearching = true;
+  paintPlaceResults();
+  placeTimer = setTimeout(async () => {
+    let results = [];
+    try {
+      results = await searchPlaces(value);
+    } catch {
+      results = [];
+    }
+    if (seq !== placeSeq) return;
+    state.placeResults = results;
+    state.placeSearching = false;
+    paintPlaceResults();
+  }, 350);
+}
+
+function paintPlaceResults() {
+  const box = document.getElementById("place-results");
+  if (box) box.innerHTML = placeResultsHtml();
 }
 
 async function refreshWeather() {
@@ -174,6 +227,10 @@ function onField(event) {
       reportPaste(result);
       location.hash = "#/";
     }
+    return;
+  }
+  if (target.id === "place-q") {
+    onPlaceSearch(target.value);
     return;
   }
   if (target.id === "q") {
@@ -227,6 +284,11 @@ async function handle(act, el) {
   }
   if (act === "gps") return useGps();
   if (act === "refresh-weather") return refreshWeather();
+  if (act === "pick-result") return choosePlace(state.placeResults[Number(el.dataset.i)]);
+  if (act === "pick-aimag") {
+    const p = places[Number(el.dataset.i)];
+    return choosePlace(p ? { name: p.name, lat: p.lat, lon: p.lon } : null);
+  }
   if (act === "save-slot") {
     const slot = el.dataset.slot;
     if (!state.here || (slot !== "winter" && slot !== "summer")) {

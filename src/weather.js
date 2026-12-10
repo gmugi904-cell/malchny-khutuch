@@ -41,7 +41,8 @@ export async function loadForecast(place, { force = false } = {}) {
     if (!cached) state.wxError = "Интернет алга. Энэ цэгийн хадгалсан мэдээ байхгүй.";
     return;
   }
-  if (cached && age < FRESH_MS && !force) {
+  const legacy = cached && (cached.points || []).some((p) => !("dir" in p) || !("feels" in p));
+  if (cached && age < FRESH_MS && !force && !legacy) {
     state.wxLoading = false;
     return;
   }

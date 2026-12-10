@@ -47,7 +47,10 @@ export const state = {
   pasteHint: "",
   homeMap: null,
   flashSticky: false,
-  pendingShare: ""
+  pendingShare: "",
+  placeQuery: "",
+  placeResults: [],
+  placeSearching: false
 };
 
 function cleanRows(rows, fallback) {

@@ -1,3 +1,5 @@
+import { windLevel, windLevelName } from "./wind.js";
+
 export const THRESHOLDS = {
   coldC: -30,
   windMs: 15,
@@ -15,7 +17,7 @@ export function forecastUrl(lat, lon) {
   url.searchParams.set("longitude", roundCoord(lon));
   url.searchParams.set(
     "hourly",
-    "temperature_2m,precipitation,snowfall,wind_speed_10m,wind_gusts_10m"
+    "temperature_2m,apparent_temperature,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,wind_direction_10m"
   );
   url.searchParams.set("forecast_days", "7");
   url.searchParams.set("timezone", "Asia/Ulaanbaatar");
@@ -45,10 +47,18 @@ export function toThreeHour(hourly) {
       precip: num(hourly.precipitation?.[i]),
       snow: num(hourly.snowfall?.[i]),
       wind: num(hourly.wind_speed_10m?.[i]),
-      gust: num(hourly.wind_gusts_10m?.[i])
+      gust: num(hourly.wind_gusts_10m?.[i]),
+      feels: optNum(hourly.apparent_temperature?.[i]),
+      dir: optNum(hourly.wind_direction_10m?.[i])
     });
   }
   return points;
+}
+
+function optNum(value) {
+  if (value == null) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
 }
 
 function num(value) {
@@ -85,10 +95,12 @@ export function buildWarnings(points) {
         text: `Хүйтэн: ${formatTemp(point.temp)}°C хүртэл буурна (${when}).`
       });
     }
-    if (point.wind >= THRESHOLDS.windMs || point.gust >= THRESHOLDS.gustMs) {
+    const wl = windLevel(point);
+    if (wl > 0) {
       warnings.push({
         type: "wind",
-        text: `Шуурга: салхи ${Math.round(point.wind)} м/с, ширүүсэлт ${Math.round(point.gust)} м/с (${when}).`
+        level: wl,
+        text: `${windLevelName(wl, point.snow >= 0.1)}: салхи ${Math.round(point.wind)} м/с, ширүүсэлт ${Math.round(point.gust)} м/с (${when}).`
       });
     }
     if (point.snow >= THRESHOLDS.snow3hCm) {
