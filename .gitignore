@@ -7,3 +7,5 @@ dev-dist
 playwright-report
 test-results
 .surge
+__pycache__
+*.pyc
