@@ -83,8 +83,8 @@ function windNowHtml(points, stamp) {
     : "";
   return '<div class="wind-now lvl' + level + '" data-testid="wind-now">' +
     '<span class="wind-ico">' + icon("wind") + "</span>" +
-    '<span class="wind-big">' + r0(p.wind) + '</span><span class="wind-unit">м/с</span>' +
-    '<span class="wind-side">' + gust + dir + "</span></div>";
+    '<span class="wind-main"><span class="wind-big">' + r0(p.wind) + '</span><span class="wind-unit">м/с</span></span>' +
+    "</div>" + ((gust || dir) ? '<div class="wind-sub lvl' + level + '">' + gust + dir + "</div>" : "");
 }
 
 /** One line per upcoming strong-wind run (max 2), worst first-ish: chronological. */
@@ -285,11 +285,9 @@ function chooser() {
     <button type="button" class="link-btn" data-act="cancel-fix">Болих</button></div>`;
 }
 
-function gpsHtml() {
+export function gpsSectionHtml() {
   const herds = state.herd.herds || [];
-  if (!herds.length) {
-    return `<section class="gps"><a class="btn btn-secondary" href="#/herd/map">${icon("pin")}Сүрэг нэмэх</a></section>`;
-  }
+  if (!herds.length) return "";
   return `<section class="gps">
     <div class="gps-head"><h2>Сүрэг</h2>
       <details class="help"><summary>?</summary><p>«Шинэчлэх» дарна → Spotter нээгдэнэ → Google Map холбоосыг хуулна → буцаж «Буулгах» дарна.</p></details>
@@ -300,7 +298,7 @@ function gpsHtml() {
 }
 
 export function pageHome() {
-  return `${weatherHtml()}${gpsHtml()}`;
+  return weatherHtml();
 }
 
 export function pageMenu() {

@@ -2,6 +2,7 @@ import { ymdInUlaanbaatar, escapeHtml } from "./lib/format.js";
 import { EVENT_TYPES, HERD_TYPES, SPECIES, bogTotal, compareHerds, eventById, headTotal, herdTypeById, speciesById } from "./lib/herd.js";
 import { icon } from "./icons.js";
 import { state } from "./state.js";
+import { gpsSectionHtml } from "./home-ui.js";
 
 const PRIVACY = "Зөвхөн энэ утсанд хадгална. Серверт илгээхгүй.";
 
@@ -85,7 +86,7 @@ export function pageHerdCount() {
     ${history || `<p class="note">Хоосон</p>`}`;
 }
 
-/** Herd list, add form, and rarely used tools. The live view is on the home screen. */
+/** Per-herd GPS cards first, then herd list, add form and rarely used tools. */
 export function pageHerdMap() {
   const form = state.herdForm;
   const herds = state.herd.herds || [];
@@ -118,7 +119,7 @@ export function pageHerdMap() {
         .join("")
     : "";
   return `${back("#/menu")}
-    <h1>Сүрэг</h1>
+    ${gpsSectionHtml() || "<h1>Сүрэг</h1>"}
     ${list || `<p class="note">Сүрэг алга</p>`}
     <h2>Нэмэх</h2>
     <label>Нэр<input data-herd="herdName" value="${escapeHtml(form.herdName)}" placeholder="Сүргийн нэр" /></label>
@@ -162,7 +163,7 @@ export function pageHerdMap() {
 }
 
 export function pagePaste() {
-  return `${back("#/")}
+  return `${back("#/herd/map")}
     <h1>Буулгах</h1>
     <label class="sr">Мессеж, холбоос
       <textarea id="paste-box" data-paste="1" rows="5" placeholder="Энд буулгана"></textarea>

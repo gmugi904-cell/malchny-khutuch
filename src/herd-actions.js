@@ -202,7 +202,7 @@ export async function handleHerd(act, el) {
     const result = applyPastedText(box ? box.value : "", state.pasteHint);
     if (result.ok || result.reason === "choose") {
       reportPaste(result);
-      location.hash = "#/";
+      location.hash = "#/herd/map";
     } else {
       reportPaste(result);
       render();

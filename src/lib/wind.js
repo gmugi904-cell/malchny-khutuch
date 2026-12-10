@@ -100,6 +100,7 @@ export function alertWhen(run, todayYmd) {
   let prefix = `${day.slice(5).replace("-", ".")}`;
   if (day === todayYmd) prefix = "Өнөөдөр";
   else if (day === tomorrow) prefix = "Маргааш";
-  const end = endDay === day ? endH : `${endDay.slice(5).replace("-", ".")} ${endH}`;
+  let end = endH;
+  if (endDay !== day) end = (endDay === tomorrow ? "маргааш" : endDay.slice(5).replace("-", ".")) + " " + endH;
   return `${prefix} ${startH}–${end}`;
 }

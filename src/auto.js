@@ -89,9 +89,17 @@ async function autoPaste() {
   if (result.ok || result.reason === "choose") redraw();
 }
 
+/** Herd/GPS background work only while the GPS page (#/herd/map) or paste page is open. */
+export function onGpsRoute(hash = location.hash) {
+  const route = parseRoute(hash);
+  return (route.name === "herd" && route.id === "map") || route.name === "paste";
+}
+
 async function wake() {
-  await Promise.all([refreshWeather(), refreshPhone(), locateForWeather()]);
-  await autoPaste();
+  const jobs = [refreshWeather(), locateForWeather()];
+  if (onGpsRoute()) jobs.push(refreshPhone());
+  await Promise.all(jobs);
+  if (onGpsRoute()) await autoPaste();
 }
 
 export function startAuto() {

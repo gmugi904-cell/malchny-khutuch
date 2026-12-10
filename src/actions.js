@@ -228,7 +228,7 @@ function onField(event) {
     const result = applyPastedText(target.value, state.pasteHint);
     if (result.ok || result.reason === "choose") {
       reportPaste(result);
-      location.hash = "#/";
+      location.hash = "#/herd/map";
     }
     return;
   }

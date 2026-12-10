@@ -583,3 +583,65 @@ html { scroll-padding-bottom: 24px; }
 .place-arrow { margin-left: auto; font-size: 1.6rem; color: var(--muted); }
 .place-item small + .place-arrow { margin-left: 8px; }
 .center-item { background: #eef3ee; }
+
+/* Home = weather only: use the freed space */
+.panel.wx { padding: 12px; }
+.wind-now { display: grid; grid-template-columns: auto auto auto 1fr; align-items: center; column-gap: 6px; padding: 10px 14px; margin-bottom: 10px; }
+.wind-big { font-size: 4rem; }
+.wind-unit { white-space: nowrap; align-self: end; padding-bottom: 10px; font-size: 1.25rem; }
+.wind-side { white-space: nowrap; font-size: 1.2rem; gap: 4px; }
+.wind-dir { white-space: nowrap; }
+.wind-alert { font-size: 1.1rem; padding: 8px 12px; margin-bottom: 10px; }
+.wx-grid { gap: 8px; margin-top: 2px; }
+.wx-cell { padding: 10px 2px; }
+.wx-temp { font-size: 2.2rem; }
+.hr-row { margin-top: 10px; gap: 8px; }
+.hr-cell { min-width: 72px; padding: 8px 4px; gap: 2px; }
+.hr-temp { font-size: 1.5rem; }
+.hr-time { font-size: 1.05rem; }
+.wx-next { margin-top: 10px; font-size: 1.1rem; }
+.wx-foot { margin-top: 8px; }
+
+.wx-grid > .wx-cell { min-width: 0; }
+.wx-cell .wx-temp { white-space: nowrap; }
+
+.wind-now { display: flex; flex-wrap: nowrap; }
+.wind-side { flex: 1 1 auto; min-width: 0; white-space: normal; }
+.wind-dir span:last-child { white-space: nowrap; }
+.panel.wx, .wind-now, .wind-alert { max-width: 100%; box-sizing: border-box; }
+
+.wind-side { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+.wind-gust, .wind-dir { max-width: 100%; }
+.wind-dir { flex-wrap: wrap; justify-content: flex-end; }
+.wx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.wind-now { display: flex; align-items: center; gap: 8px; }
+.wind-main { display: inline-flex; align-items: baseline; gap: 4px; flex: none; }
+.wind-unit { align-self: auto; padding-bottom: 0; white-space: nowrap; }
+.wind-side { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+.wind-gust, .wind-dir { white-space: nowrap; }
+
+.wind-side { flex: none; }
+.wind-big { font-size: 3.6rem; }
+.wx-grid { overflow: hidden; }
+
+/* Final wind-now layout: [icon][speed м/с] ......... [gust / direction] */
+.wind-now { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; overflow: hidden; }
+.wind-now .wind-ico { flex: none; }
+.wind-main { display: inline-flex; align-items: baseline; gap: 4px; flex: none; white-space: nowrap; }
+.wind-big { font-size: 3.6rem; }
+.wind-unit { padding-bottom: 0; align-self: auto; }
+.wind-side { margin-left: auto; flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 1.1rem; text-align: right; }
+.wind-gust { white-space: nowrap; }
+.wind-dir { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; max-width: none; }
+.wind-dir span:last-child { white-space: nowrap; }
+
+/* Wind: big speed on its own line, gust + direction on a second line */
+.wind-now { padding: 6px 14px; margin-bottom: 0; border-radius: 16px 16px 0 0; }
+.wind-sub { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 2px 14px 8px; border-radius: 0 0 16px 16px; background: #eef3ee; font-weight: 800; font-size: 1.15rem; margin-bottom: 10px; }
+.wind-sub.lvl1 { background: #ffd98a; color: #4a2c00; }
+.wind-sub.lvl2 { background: #c62828; color: #fff; }
+.wind-sub .wind-gust, .wind-sub .wind-dir { white-space: nowrap; }
+/* Tomorrow line stays on one row */
+.wx-next { flex-wrap: nowrap; white-space: nowrap; }
+.wx-next .wx-row { white-space: nowrap; flex: none; }
