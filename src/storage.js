@@ -7,7 +7,8 @@ const KEYS = {
   checks: "malchin.checks.v1",
   places: "malchin.places.v1",
   here: "malchin.here.v1",
-  weather: "malchin.weather.v1"
+  weather: "malchin.weather.v1",
+  prices: "malchin.prices.v1"
 };
 
 function readJson(key, fallback) {
@@ -51,6 +52,15 @@ export const saveHere = (here) => writeJson(KEYS.here, here);
 
 export const loadWeather = () => readJson(KEYS.weather, {});
 export const saveWeather = (cache) => writeJson(KEYS.weather, cache);
+
+export const loadPrices = () => readJson(KEYS.prices, null);
+export const savePrices = (value) => {
+  try {
+    writeJson(KEYS.prices, value);
+  } catch {
+    /* storage full: keep working from memory */
+  }
+};
 
 function openDb() {
   return new Promise((resolve, reject) => {

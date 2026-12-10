@@ -2,6 +2,7 @@ import { getAwait, lastPasted } from "./await.js";
 import { applyPastedText, readPhone } from "./herd-actions.js";
 import { ageMinutes } from "./lib/home.js";
 import { parseRoute } from "./lib/router.js";
+import { refreshPrices } from "./prices.js";
 import { render } from "./render.js";
 import { state } from "./state.js";
 import { currentEntry, loadForecast, viewedPlace } from "./weather.js";
@@ -13,7 +14,7 @@ let busy = false;
 
 function onLiveRoute() {
   const name = parseRoute(location.hash).name;
-  return name === "home" || name === "weather";
+  return name === "home" || name === "weather" || name === "prices";
 }
 
 /** Do not redraw while a field or dropdown is in use. */
@@ -42,6 +43,10 @@ export async function refreshWeather() {
     busy = false;
   }
   redraw();
+}
+
+async function refreshPricesAndDraw() {
+  if (await refreshPrices()) redraw();
 }
 
 async function geoGranted() {
@@ -96,7 +101,7 @@ export function onGpsRoute(hash = location.hash) {
 }
 
 async function wake() {
-  const jobs = [refreshWeather(), locateForWeather()];
+  const jobs = [refreshWeather(), locateForWeather(), refreshPricesAndDraw()];
   if (onGpsRoute()) jobs.push(refreshPhone());
   await Promise.all(jobs);
   if (onGpsRoute()) await autoPaste();
@@ -106,12 +111,14 @@ export function startAuto() {
   wake();
   window.addEventListener("online", () => {
     refreshWeather();
+    refreshPricesAndDraw();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") wake();
   });
   setInterval(() => {
     if (document.visibilityState !== "visible") return;
+    refreshPricesAndDraw();
     refreshWeather().finally(redraw);
   }, TICK_MS);
 }

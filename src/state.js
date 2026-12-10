@@ -12,6 +12,7 @@ import {
   loadLicense,
   loadLoan,
   loadPlaces,
+  loadPrices,
   loadWeather
 } from "./storage.js";
 
@@ -36,6 +37,9 @@ export const state = {
   wxCache: {},
   wxLoading: false,
   wxError: "",
+  prices: null,
+  pricesFetchedAt: "",
+  pricesAimag: null,
   installPrompt: null,
   herd: defaultHerd(),
   herdForm: emptyHerdForm(),
@@ -96,6 +100,11 @@ export async function hydrate() {
   };
   state.here = loadHere();
   state.wxCache = loadWeather() || {};
+  const cachedPrices = loadPrices();
+  if (cachedPrices?.data?.aimags) {
+    state.prices = cachedPrices.data;
+    state.pricesFetchedAt = cachedPrices.fetchedAt || "";
+  }
   state.complaints = await listComplaints();
   state.herd = loadHerd();
   state.herdForm = emptyHerdForm();

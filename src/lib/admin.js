@@ -1,6 +1,9 @@
 import bags from "../../content/bags.json" with { type: "json" };
 import soums from "../../content/soums.json" with { type: "json" };
 
+/** Soum centres: [name, aimag, lat, lon]. */
+export const SOUM_CENTERS = soums;
+
 /** 22 aimags (incl. Ulaanbaatar), Mongolian alphabetical order. */
 export const AIMAGS = [...new Set(soums.map((s) => s[1]))].sort((a, b) => a.localeCompare(b, "mn"));
 

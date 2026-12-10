@@ -9,6 +9,7 @@ import { ageMinutes, clockLabel, currentPeriodId, nearPoints, nextDaySummary, re
 import { spotterUrl } from "./lib/tracker.js";
 import { state } from "./state.js";
 import { currentEntry } from "./weather.js";
+import { pricesCardHtml } from "./prices-ui.js";
 
 const t0 = (n) => `${Math.round(n)}°`;
 
@@ -298,7 +299,7 @@ export function gpsSectionHtml() {
 }
 
 export function pageHome() {
-  return weatherHtml();
+  return weatherHtml() + pricesCardHtml();
 }
 
 export function pageMenu() {
@@ -312,7 +313,7 @@ export function pageMenu() {
     ${tile("#/s/breeding", "breeding", "Төл, үржил")}
     ${tile("#/herd/count", "herd", "Малын тоо")}
     ${tile("#/herd/map", "pin", "Сүрэг, GPS")}
-    ${tile("#/g/prices", "market", "Үнэ")}
+    ${tile("#/prices", "market", "Үнэ")}
     ${tile("#/g/law", "law", "Хууль")}
     ${tile("#/g/money", "finance", "Санхүү")}
     ${tile("#/search", "search", "Хайх")}

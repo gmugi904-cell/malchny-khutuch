@@ -509,6 +509,11 @@ export function bind() {
       run(() => pickAimag(target.value));
       return;
     }
+    if (target instanceof HTMLSelectElement && target.dataset.act === "pick-prices-aimag") {
+      state.pricesAimag = target.value;
+      render();
+      return;
+    }
     if (target instanceof HTMLInputElement && target.dataset.herdPhoto) {
       run(() => onHerdPhoto(target));
       return;

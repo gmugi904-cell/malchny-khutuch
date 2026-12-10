@@ -645,3 +645,53 @@ html { scroll-padding-bottom: 24px; }
 /* Tomorrow line stays on one row */
 .wx-next { flex-wrap: nowrap; white-space: nowrap; }
 .wx-next .wx-row { white-space: nowrap; flex: none; }
+
+
+/* Ханш (prices) card + page */
+.prices-card { display: block; color: var(--ink); text-decoration: none; padding: 8px 12px 6px; margin: 8px 0; }
+.pr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.pr-title { display: inline-flex; align-items: center; gap: 8px; font-size: 1.15rem; }
+.pr-title .ico { width: 24px; height: 24px; }
+.pr-where { font-weight: 800; font-size: 1rem; color: var(--green-dark); background: var(--bg); border-radius: 999px; padding: 4px 12px; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-list { list-style: none; margin: 2px 0 0; padding: 0; }
+.pr-row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 18px; align-items: center; column-gap: 8px; min-height: 40px; border-top: 1px solid var(--line); }
+.pr-list.full .pr-row { grid-template-columns: minmax(0, 1fr) auto 18px; grid-template-rows: auto auto; row-gap: 0; padding: 6px 0; }
+.pr-ico .ico { width: 24px; height: 24px; color: var(--green-dark); }
+.pr-name { font-weight: 800; font-size: 1.05rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-val { display: inline-flex; align-items: baseline; gap: 3px; white-space: nowrap; justify-self: end; }
+.pr-val strong { font-size: 1.3rem; letter-spacing: -0.02em; }
+.pr-val small { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.pr-end { text-align: center; }
+.pr-trend { font-weight: 900; font-size: 1.1rem; }
+.pr-trend.up { color: var(--good); }
+.pr-trend.down { color: var(--bad); }
+.pr-row.stale .pr-name, .pr-row.stale .pr-val, .pr-row.stale .pr-ico { opacity: 0.45; }
+.pr-val.none { color: var(--muted); }
+.pr-per { grid-column: 1 / -1; font-size: 0.85rem; color: var(--muted); font-weight: 700; }
+.pr-tag { margin-left: 8px; padding: 0 8px; border-radius: 999px; background: var(--sand); color: var(--ink); font-size: 0.8rem; }
+.pr-foot { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; padding-top: 4px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; font-weight: 700; }
+.pr-more { margin-left: auto; font-size: 1.4rem; line-height: 1; color: var(--ink); }
+.pr-note { font-weight: 700; }
+.pr-group { margin: 16px 0 4px; font-size: 1.25rem; }
+.pr-src { margin-top: 14px; }
+
+/* Ханш: no clipped names on 390px */
+.pr-row { grid-template-columns: 26px auto minmax(0, 1fr) 16px; column-gap: 6px; }
+.pr-name { font-size: 1rem; overflow: visible; text-overflow: clip; }
+.pr-val strong { font-size: 1.15rem; }
+.pr-val small { font-size: 0.75rem; }
+.pr-list.full .pr-row { grid-template-columns: minmax(0, 1fr) auto 16px; }
+.pr-list.full .pr-name { white-space: normal; }
+
+.pr-row { grid-template-columns: 26px minmax(0, 1fr) auto 16px; }
+.pr-name { white-space: nowrap; }
+.pr-list.full .pr-name { white-space: normal; }
+
+.prices-card { padding: 8px 10px 6px; }
+.pr-row { grid-template-columns: 22px minmax(0, 1fr) auto 14px; column-gap: 5px; }
+.pr-ico .ico { width: 22px; height: 22px; }
+.pr-name { font-size: 0.95rem; letter-spacing: -0.01em; }
+.pr-val strong { font-size: 1.1rem; letter-spacing: -0.03em; }
+.pr-val small { font-size: 0.7rem; }
+.pr-val { gap: 2px; }
+.pr-list.full .pr-row { grid-template-columns: minmax(0, 1fr) auto 14px; }
