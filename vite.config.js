@@ -2,7 +2,8 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import fs from "node:fs";
 
-// GitHub Pages project site lives under /<repo>/. Set VITE_BASE=/malchny-khutuch/ for that build.
+// Served at the root of the organization site https://malchny-khutuch.github.io/ (default base "/").
+// For a project site under /<repo>/, set VITE_BASE=/<repo>/.
 const base = process.env.VITE_BASE || "/";
 const app = JSON.parse(fs.readFileSync(new URL("./app.config.json", import.meta.url), "utf8"));
 

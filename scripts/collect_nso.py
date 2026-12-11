@@ -7,7 +7,7 @@ Output: prices.json  (per commodity x aimag: latest value, unit, period, previou
 import json, sys, time, statistics, urllib.request, urllib.parse, datetime, os
 
 BASE = "https://data.1212.mn/api/v1/mn/NSO/"
-UA = "malchny-khutuch-price-collector/0.1 (+https://github.com/gmugi904-cell/malchny-khutuch; research prototype)"
+UA = "malchny-khutuch-price-collector/0.1 (+https://github.com/malchny-khutuch/malchny-khutuch.github.io; research prototype)"
 SLEEP = 1.5
 
 def http(url, body=None):
